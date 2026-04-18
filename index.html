@@ -1,1583 +1,298 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.4">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Rastreador de Hábitos</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button#add-btn {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button#add-btn:hover {
+            background-color: #357abd;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 15px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        li.completed span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .habit-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-grow: 1;
+            cursor: pointer;
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        li.completed .checkbox-custom {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        li.completed .checkbox-custom::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #aaa;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        
+        .stats {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #eee;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="es"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="theme-color" content="#0A0A0F"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-capable" content="yes"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Gym Tracker Pro&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="manifest" href="data:application/manifest+json;base64,eyJ7Im5hbWUiOiJHeW0gVHJhY2tlciIsInNob3J0X25hbWUiOiJHeW1UcmFjayIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMEEwQTBGIiwidGhlbWVfY29sb3IiOiIjMEEwQTBGIiwiaWNvbnMiOlt7InNyYyI6Imh0dHBzOi8vdmlhLnBsYWNlaG9sZGVyLmNvbS8xOTIiLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dfX0="&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #0A0A0F;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--surface: #13131A;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--surface2: #1C1C26;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--surface3: #252530;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent: #C8F135;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent2: #8B5CF6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #F0F0F5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text2: #9090A8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text3: #5A5A70;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: rgba(255,255,255,0.07);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--red: #FF4757;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--orange: #FF8C42;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--blue: #4A9EFF;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green: #00BFA6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--radius-sm: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overscroll-behavior: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.phone {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 390px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: relative;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-x: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 80px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Header */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 52px 20px 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: sticky;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>top: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-title {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 28px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -0.5px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-title span { color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-btn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 38px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 38px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-btn:active { transform: scale(0.95); background: var(--surface3); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Tab bar */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tabbar {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>bottom: 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 390px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(10,10,15,0.95);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>backdrop-filter: blur(20px);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-around;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 0 28px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-top: 0.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 100;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.2s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: transparent;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab.active { color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.tab-icon { font-size: 24px; line-height: 1; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Screen */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.screen {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>animation: fadeIn 0.25s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.screen.active { display: block; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>@keyframes fadeIn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>from { opacity: 0; transform: translateY(8px); }<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>to { opacity: 1; transform: translateY(0); }<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Cards */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-header {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-title { font-size: 16px; font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Badges */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-green { background: rgba(200,241,53,0.15); color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-purple { background: rgba(139,92,246,0.15); color: #A78BFA; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-orange { background: rgba(255,140,66,0.15); color: var(--orange); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-blue { background: rgba(74,158,255,0.15); color: var(--blue); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-red { background: rgba(255,71,87,0.15); color: var(--red); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Buttons */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius-sm);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary { background: var(--accent); color: #0A0A0F; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary:active { transform: scale(0.97); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-ghost { background: var(--surface2); color: var(--text); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-ghost:active { background: var(--surface3); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-danger { background: rgba(255,71,87,0.15); color: var(--red); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-full { width: 100%; justify-content: center; padding: 15px; border-radius: var(--radius); font-size: 15px; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Routine cards */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-card {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-card:active { transform: scale(0.98); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-card-header {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-start;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-card-body {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0 16px 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-icon {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 44px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 44px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 22px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-day {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-name {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 2px 0 6px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -0.3px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.routine-meta {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.exercise-pill {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 3px 3px 0 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Section title */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.section-title {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 20px 0 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Exercise library */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.muscle-filter {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-x: auto;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>scrollbar-width: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-overflow-scrolling: touch;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.muscle-filter::-webkit-scrollbar { display: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filter-chip {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.filter-chip.active {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0A0A0F;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-item {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-item:last-child { border-bottom: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-icon {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 42px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 42px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-shrink: 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-info { flex: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-name { font-size: 14px; font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-muscle { font-size: 12px; color: var(--text2); margin-top: 1px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-add-btn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 32px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 32px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 18px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ex-add-btn:active {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0A0A0F;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: scale(0.92);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Workout mode */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-header {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(135deg, #13131A, #1C1C26);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: relative;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-header::before {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>content: '';<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: absolute;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>top: -30px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>right: -30px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 120px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 120px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: radial-gradient(circle, rgba(200,241,53,0.12), transparent 70%);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-title { font-size: 22px; font-weight: 700; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-timer {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 38px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -1px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 8px 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-progress {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 4px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 2px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-progress-fill {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 2px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: width 0.5s ease;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-ex-card {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.3s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-ex-card.done { opacity: 0.5; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-ex-card.done .wk-ex-name {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-decoration: line-through;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-ex-header {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-check {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 26px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 26px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 2px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-shrink: 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.2s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.workout-ex-card.done .wk-check {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0A0A0F;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-ex-name { font-size: 15px; font-weight: 600; flex: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-ex-meta { font-size: 12px; color: var(--text2); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-sets { padding: 0 14px 14px; display: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wk-sets.open { display: block; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-row {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-row:last-child { border-bottom: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-num { font-size: 12px; color: var(--text3); width: 20px; font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-input-group { display: flex; align-items: center; gap: 6px; flex: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-input {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 70px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-input:focus { outline: none; border-color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-label { font-size: 11px; color: var(--text3); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-done-btn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 30px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 30px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.set-done-btn.checked {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(200,241,53,0.2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Stats */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-grid {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1fr 1fr;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-card {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-label {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.6px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-val {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 26px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -0.5px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.stat-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Modal */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-overlay {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: none;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(0,0,0,0.75);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 200;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-end;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>backdrop-filter: blur(4px);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-overlay.open { display: flex; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px 20px 0 0;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-height: 85vh;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-y: auto;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>@keyframes slideUp {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>from { transform: translateY(100%); }<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>to { transform: translateY(0); }<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-handle {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 36px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 4px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface3);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 2px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-field {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius-sm);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 15px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-field:focus { outline: none; border-color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.input-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Empty state */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty { text-align: center; padding: 50px 20px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty-icon { font-size: 48px; margin-bottom: 12px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.empty-sub { font-size: 14px; color: var(--text2); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Toast */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.toast {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>top: 60px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%) translateY(-80px);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0A0A0F;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 24px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 999;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 20px rgba(200,241,53,0.3);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.toast.show { transform: translateX(-50%) translateY(0); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chevron { transition: transform 0.2s; font-size: 14px; color: var(--text3); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chevron.open { transform: rotate(90deg); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-set-btn {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 12px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px dashed var(--border);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text2);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 8px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-set-btn:hover { border-color: var(--accent); color: var(--accent); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Search */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.search-box {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius-sm);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.search-box:focus { outline: none; border-color: var(--accent); }</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Backup section */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.backup-section {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.backup-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 0.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius-sm);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* PR Badge */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.pr-badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(135deg, #FFD700, #FFA500);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0A0A0F;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 2px 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-left: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="phone"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="toast" class="toast"&gt;&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- SCREEN: Rutinas --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="screen-routines" class="screen active"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:13px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;"&gt;Mi Gimnasio&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="header-title"&gt;Rutinas &lt;span&gt;·&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="header-btn" onclick="openNewRoutineModal()"&gt;＋&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">      </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="section-title"&gt;Esta semana&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="routines-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="routines-empty" class="empty" style="display:none;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="empty-icon"&gt;🏋️&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="empty-title"&gt;Sin rutinas todavía&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="empty-sub"&gt;Pulsa + para crear tu primera rutina&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- SCREEN: Biblioteca --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="screen-library" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:13px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;"&gt;Ejercicios&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="header-title"&gt;Biblioteca&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" class="search-box" id="exercise-search" placeholder="🔍 Buscar ejercicio..." oninput="searchExercises()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="muscle-filter" id="muscle-filters"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="exercise-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- SCREEN: Entreno activo --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="screen-workout" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="padding-top: 20px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="workout-content"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- SCREEN: Stats --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="screen-stats" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:13px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;"&gt;Progreso&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="header-title"&gt;Estadísticas&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-label"&gt;Entrenos&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-val" id="stat-total"&gt;0&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-sub"&gt;completados&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-label"&gt;Esta semana&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-val" id="stat-week"&gt;0&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-sub"&gt;sesiones&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-label"&gt;Racha actual&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-val" id="stat-streak"&gt;0&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-sub" style="color:var(--accent)"&gt;días 🔥&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-label"&gt;Rutinas&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-val" id="stat-routines"&gt;0&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stat-sub"&gt;creadas&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="section-title"&gt;Récords Personales&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="pr-list"&gt;&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="section-title"&gt;Historial&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="history-list"&gt;&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="backup-section"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="modal-title" style="font-size:16px;"&gt;💾 Copia de Seguridad&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:13px;color:var(--text2);margin-bottom:12px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>Exporta o importa tus datos para no perderlos</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="backup-btn" onclick="exportData()"&gt;📤 Exportar Datos&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="backup-btn" onclick="document.getElementById('import-file').click()"&gt;📥 Importar Datos&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="backup-btn" onclick="resetAllData()" style="color:var(--red);border-color:rgba(255,71,87,0.3);"&gt;🗑️ Borrar Todo&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Tab bar --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tabbar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="tab active" onclick="switchTab('routines',this)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="tab-icon"&gt;📋&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Rutinas&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="tab" onclick="switchTab('library',this)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="tab-icon"&gt;📚&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Ejercicios&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="tab" onclick="switchTab('workout',this)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="tab-icon"&gt;⚡&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Entreno&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="tab" onclick="switchTab('stats',this)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="tab-icon"&gt;📈&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Stats&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Modal: Nueva rutina --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-overlay" id="modal-routine"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-title"&gt;Nueva rutina&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="input-label"&gt;Nombre de la rutina&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input class="input-field" id="routine-name-input" placeholder="Ej: Pecho y tríceps" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="input-label"&gt;Día&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;select class="input-field" id="routine-day-input"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;option&gt;Lunes&lt;/option&gt;&lt;option&gt;Martes&lt;/option&gt;&lt;option&gt;Miércoles&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;option&gt;Jueves&lt;/option&gt;&lt;option&gt;Viernes&lt;/option&gt;&lt;option&gt;Sábado&lt;/option&gt;&lt;option&gt;Domingo&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section-title" style="margin-top:8px;"&gt;Añadir ejercicios&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="text" class="search-box" id="modal-ex-search" placeholder="🔍 Buscar ejercicio..." oninput="filterModalExercises()" style="margin-top:8px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="modal-ex-list" style="margin-bottom:16px;max-height:300px;overflow-y:auto;"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="selected-exercises" style="margin-bottom:16px;"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex;gap:10px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-ghost btn-full" onclick="closeModal('modal-routine')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-primary btn-full" onclick="saveRoutine()"&gt;Guardar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Modal: Detalle ejercicio --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-overlay" id="modal-exercise"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="exercise-detail-content"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="closeModal('modal-exercise')"&gt;Cerrar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">// ============================================</p>
-<p class="p1">// BASE DE DATOS DE EJERCICIOS (150+ ejercicios)</p>
-<p class="p1">// ============================================</p>
-<p class="p1">const EXERCISES = [</p>
-<p class="p1"><span class="Apple-converted-space">  </span>// PECHO</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:1,name:'Press de banca plano',muscle:'Pecho',icon:'🏋️',color:'#C8F135',sets:4,reps:10,weight:60},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:2,name:'Press inclinado con barra',muscle:'Pecho',icon:'📐',color:'#C8F135',sets:4,reps:10,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:3,name:'Press declinado',muscle:'Pecho',icon:'📉',color:'#C8F135',sets:3,reps:12,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:4,name:'Press con mancuernas plano',muscle:'Pecho',icon:'💪',color:'#C8F135',sets:4,reps:10,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:5,name:'Press con mancuernas inclinado',muscle:'Pecho',icon:'📐',color:'#C8F135',sets:4,reps:10,weight:22},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:6,name:'Aperturas con mancuernas',muscle:'Pecho',icon:'🦅',color:'#C8F135',sets:3,reps:12,weight:16},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:7,name:'Aperturas en polea',muscle:'Pecho',icon:'🔗',color:'#C8F135',sets:3,reps:15,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:8,name:'Cruce de poleas',muscle:'Pecho',icon:'❌',color:'#C8F135',sets:3,reps:15,weight:18},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:9,name:'Fondos en paralelas',muscle:'Pecho',icon:'🤸',color:'#C8F135',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:10,name:'Flexiones clásicas',muscle:'Pecho',icon:'🙇',color:'#C8F135',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:11,name:'Flexiones diamante',muscle:'Pecho',icon:'💎',color:'#C8F135',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:12,name:'Flexiones declinadas',muscle:'Pecho',icon:'📉',color:'#C8F135',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:13,name:'Press en máquina',muscle:'Pecho',icon:'🤖',color:'#C8F135',sets:3,reps:12,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:14,name:'Pec deck',muscle:'Pecho',icon:'🎯',color:'#C8F135',sets:3,reps:15,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:15,name:'Pull over',muscle:'Pecho',icon:'🔄',color:'#C8F135',sets:3,reps:12,weight:20},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// ESPALDA</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:16,name:'Dominadas pronas',muscle:'Espalda',icon:'🧗',color:'#4A9EFF',sets:4,reps:8,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:17,name:'Dominadas supinas',muscle:'Espalda',icon:'🧗',color:'#4A9EFF',sets:4,reps:8,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:18,name:'Jalón al pecho',muscle:'Espalda',icon:'🎣',color:'#4A9EFF',sets:4,reps:10,weight:55},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:19,name:'Jalón al pecho agarre cerrado',muscle:'Espalda',icon:'🤏',color:'#4A9EFF',sets:3,reps:12,weight:45},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:20,name:'Remo con barra',muscle:'Espalda',icon:'⚓',color:'#4A9EFF',sets:4,reps:10,weight:70},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:21,name:'Remo con mancuerna',muscle:'Espalda',icon:'💪',color:'#4A9EFF',sets:3,reps:12,weight:24},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:22,name:'Remo en máquina',muscle:'Espalda',icon:'🤖',color:'#4A9EFF',sets:3,reps:12,weight:60},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:23,name:'Remo en polea baja',muscle:'Espalda',icon:'🔗',color:'#4A9EFF',sets:3,reps:12,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:24,name:'Remo T',muscle:'Espalda',icon:'🔱',color:'#4A9EFF',sets:3,reps:10,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:25,name:'Peso muerto rumano',muscle:'Espalda',icon:'🏗️',color:'#4A9EFF',sets:4,reps:8,weight:80},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:26,name:'Hiperextensiones',muscle:'Espalda',icon:'🌊',color:'#4A9EFF',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:27,name:'Pull over en polea',muscle:'Espalda',icon:'🔗',color:'#4A9EFF',sets:3,reps:15,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:28,name:'Face pull',muscle:'Espalda',icon:'😤',color:'#4A9EFF',sets:3,reps:15,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:29,name:'Remo invertido',muscle:'Espalda',icon:'🔄',color:'#4A9EFF',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:30,name:'Jalón recto',muscle:'Espalda',icon:'📏',color:'#4A9EFF',sets:3,reps:15,weight:30},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// HOMBROS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:31,name:'Press militar con barra',muscle:'Hombro',icon:'🏔️',color:'#FF8C42',sets:4,reps:10,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:32,name:'Press militar con mancuernas',muscle:'Hombro',icon:'💪',color:'#FF8C42',sets:4,reps:10,weight:18},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:33,name:'Press Arnold',muscle:'Hombro',icon:'🌀',color:'#FF8C42',sets:3,reps:10,weight:18},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:34,name:'Elevaciones laterales',muscle:'Hombro',icon:'✈️',color:'#FF8C42',sets:3,reps:15,weight:8},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:35,name:'Elevaciones frontales',muscle:'Hombro',icon:'⬆️',color:'#FF8C42',sets:3,reps:12,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:36,name:'Elevaciones laterales en polea',muscle:'Hombro',icon:'🔗',color:'#FF8C42',sets:3,reps:15,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:37,name:'Pájaros (rear delt)',muscle:'Hombro',icon:'🐦',color:'#FF8C42',sets:3,reps:15,weight:8},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:38,name:'Pájaros en máquina',muscle:'Hombro',icon:'🤖',color:'#FF8C42',sets:3,reps:15,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:39,name:'Encogimientos de trapecio',muscle:'Hombro',icon:'📈',color:'#FF8C42',sets:3,reps:15,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:40,name:'Remo al mentón',muscle:'Hombro',icon:'🧔',color:'#FF8C42',sets:3,reps:12,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:41,name:'Press en máquina de hombros',muscle:'Hombro',icon:'🤖',color:'#FF8C42',sets:3,reps:12,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:42,name:'Elevaciones en Y',muscle:'Hombro',icon:'Y',color:'#FF8C42',sets:3,reps:12,weight:5},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:43,name:'Rotaciones externas',muscle:'Hombro',icon:'🔄',color:'#FF8C42',sets:3,reps:15,weight:5},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:44,name:'Rotaciones internas',muscle:'Hombro',icon:'🔁',color:'#FF8C42',sets:3,reps:15,weight:5},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:45,name:'Handstand push-up',muscle:'Hombro',icon:'🤸',color:'#FF8C42',sets:3,reps:8,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// PIERNAS - CUÁDRICEPS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:46,name:'Sentadilla con barra',muscle:'Piernas',icon:'🦵',color:'#8B5CF6',sets:4,reps:10,weight:80},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:47,name:'Sentadilla frontal',muscle:'Piernas',icon:'📊',color:'#8B5CF6',sets:4,reps:10,weight:60},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:48,name:'Sentadilla búlgara',muscle:'Piernas',icon:'🇧🇬',color:'#8B5CF6',sets:3,reps:12,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:49,name:'Zancadas',muscle:'Piernas',icon:'🚶',color:'#8B5CF6',sets:3,reps:12,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:50,name:'Zancadas caminando',muscle:'Piernas',icon:'🚶',color:'#8B5CF6',sets:3,reps:20,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:51,name:'Prensa de pierna',muscle:'Piernas',icon:'🚀',color:'#8B5CF6',sets:4,reps:12,weight:120},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:52,name:'Extensiones de cuádriceps',muscle:'Piernas',icon:'🦿',color:'#8B5CF6',sets:3,reps:15,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:53,name:'Sentadilla hack',muscle:'Piernas',icon:'🔧',color:'#8B5CF6',sets:3,reps:12,weight:80},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:54,name:'Sentadilla copa',muscle:'Piernas',icon:'🏆',color:'#8B5CF6',sets:3,reps:12,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:55,name:'Step-ups',muscle:'Piernas',icon:'🪜',color:'#8B5CF6',sets:3,reps:12,weight:20},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// PIERNAS - FEMORALES</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:56,name:'Peso muerto convencional',muscle:'Piernas',icon:'⚰️',color:'#8B5CF6',sets:4,reps:6,weight:100},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:57,name:'Peso muerto sumo',muscle:'Piernas',icon:'🤼',color:'#8B5CF6',sets:4,reps:8,weight:90},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:58,name:'Curl femoral tumbado',muscle:'Piernas',icon:'🛏️',color:'#8B5CF6',sets:3,reps:12,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:59,name:'Curl femoral sentado',muscle:'Piernas',icon:'🪑',color:'#8B5CF6',sets:3,reps:12,weight:35},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:60,name:'Curl femoral de pie',muscle:'Piernas',icon:'🧍',color:'#8B5CF6',sets:3,reps:12,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:61,name:'Hip thrust',muscle:'Piernas',icon:'🍑',color:'#8B5CF6',sets:4,reps:12,weight:60},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:62,name:'Puente de glúteos',muscle:'Piernas',icon:'🌉',color:'#8B5CF6',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:63,name:'Abducciones de cadera',muscle:'Piernas',icon:'🦵',color:'#8B5CF6',sets:3,reps:15,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:64,name:'Aducciones de cadera',muscle:'Piernas',icon:'🦵',color:'#8B5CF6',sets:3,reps:15,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:65,name:'Good mornings',muscle:'Piernas',icon:'🌅',color:'#8B5CF6',sets:3,reps:12,weight:40},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// PIERNAS - PANTORRILLAS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:66,name:'Elevación de talones de pie',muscle:'Pantorrillas',icon:'🦶',color:'#8B5CF6',sets:4,reps:15,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:67,name:'Elevación de talones sentado',muscle:'Pantorrillas',icon:'🪑',color:'#8B5CF6',sets:3,reps:20,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:68,name:'Elevación en prensa',muscle:'Pantorrillas',icon:'🚀',color:'#8B5CF6',sets:3,reps:20,weight:80},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:69,name:'Saltos de caja',muscle:'Pantorrillas',icon:'📦',color:'#8B5CF6',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:70,name:'Carrera de escaleras',muscle:'Pantorrillas',icon:'🪜',color:'#8B5CF6',sets:3,reps:30,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// BÍCEPS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:71,name:'Curl de bíceps con barra',muscle:'Bíceps',icon:'💪',color:'#FF4757',sets:4,reps:10,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:72,name:'Curl con barra Z',muscle:'Bíceps',icon:'⚡',color:'#FF4757',sets:3,reps:12,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:73,name:'Curl con mancuernas',muscle:'Bíceps',icon:'💪',color:'#FF4757',sets:3,reps:12,weight:14},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:74,name:'Curl martillo',muscle:'Bíceps',icon:'🔨',color:'#FF4757',sets:3,reps:12,weight:12},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:75,name:'Curl concentrado',muscle:'Bíceps',icon:'🎯',color:'#FF4757',sets:3,reps:12,weight:12},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:76,name:'Curl en banco Scott',muscle:'Bíceps',icon:'🏦',color:'#FF4757',sets:3,reps:10,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:77,name:'Curl en polea baja',muscle:'Bíceps',icon:'🔗',color:'#FF4757',sets:3,reps:15,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:78,name:'Curl inverso',muscle:'Bíceps',icon:'🔙',color:'#FF4757',sets:3,reps:12,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:79,name:'Curl araña',muscle:'Bíceps',icon:'🕷️',color:'#FF4757',sets:3,reps:12,weight:12},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:80,name:'Curl 21s',muscle:'Bíceps',icon:'2️⃣1️⃣',color:'#FF4757',sets:3,reps:21,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:81,name:'Dominadas supinas',muscle:'Bíceps',icon:'🧗',color:'#FF4757',sets:3,reps:8,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:82,name:'Curl con cable',muscle:'Bíceps',icon:'📡',color:'#FF4757',sets:3,reps:12,weight:18},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:83,name:'Curl preacher',muscle:'Bíceps',icon:'🙏',color:'#FF4757',sets:3,reps:10,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:84,name:'Curl drag',muscle:'Bíceps',icon:'🐉',color:'#FF4757',sets:3,reps:12,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:85,name:'Curl inclinado',muscle:'Bíceps',icon:'📐',color:'#FF4757',sets:3,reps:12,weight:14},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// TRÍCEPS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:86,name:'Press francés',muscle:'Tríceps',icon:'🇫🇷',color:'#4A9EFF',sets:3,reps:12,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:87,name:'Extensiones en polea',muscle:'Tríceps',icon:'📡',color:'#4A9EFF',sets:3,reps:12,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:88,name:'Extensiones con cuerda',muscle:'Tríceps',icon:'🪢',color:'#4A9EFF',sets:3,reps:15,weight:20},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:89,name:'Fondos en banco',muscle:'Tríceps',icon:'🪑',color:'#4A9EFF',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:90,name:'Patada de tríceps',muscle:'Tríceps',icon:'🦵',color:'#4A9EFF',sets:3,reps:12,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:91,name:'Press cerrado',muscle:'Tríceps',icon:'🤏',color:'#4A9EFF',sets:4,reps:10,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:92,name:'Extensiones overhead',muscle:'Tríceps',icon:'⬆️',color:'#4A9EFF',sets:3,reps:12,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:93,name:'Dips en máquina',muscle:'Tríceps',icon:'🤖',color:'#4A9EFF',sets:3,reps:12,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:94,name:'Diamond push-ups',muscle:'Tríceps',icon:'💎',color:'#4A9EFF',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:95,name:'Kickback en polea',muscle:'Tríceps',icon:'🦶',color:'#4A9EFF',sets:3,reps:15,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:96,name:'Press Tate',muscle:'Tríceps',icon:'🎯',color:'#4A9EFF',sets:3,reps:12,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:97,name:'Extensiones con mancuerna',muscle:'Tríceps',icon:'💪',color:'#4A9EFF',sets:3,reps:12,weight:12},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:98,name:'JM Press',muscle:'Tríceps',icon:'📝',color:'#4A9EFF',sets:3,reps:10,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:99,name:'Spoto Press',muscle:'Tríceps',icon:'⏸️',color:'#4A9EFF',sets:3,reps:8,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:100,name:'Triangle push-ups',muscle:'Tríceps',icon:'🔺',color:'#4A9EFF',sets:3,reps:15,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// CORE / ABDOMINALES</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:101,name:'Crunch abdominal',muscle:'Core',icon:'🎯',color:'#00BFA6',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:102,name:'Crunch con peso',muscle:'Core',icon:'⚖️',color:'#00BFA6',sets:3,reps:15,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:103,name:'Plancha frontal',muscle:'Core',icon:'🛡️',color:'#00BFA6',sets:3,reps:60,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:104,name:'Plancha lateral',muscle:'Core',icon:'📐',color:'#00BFA6',sets:3,reps:45,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:105,name:'Elevación de piernas',muscle:'Core',icon:'🦵',color:'#00BFA6',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:106,name:'Hanging leg raise',muscle:'Core',icon:'🧗',color:'#00BFA6',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:107,name:'Russian twist',muscle:'Core',icon:'🌀',color:'#00BFA6',sets:3,reps:20,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:108,name:'Bicicleta abdominal',muscle:'Core',icon:'🚴',color:'#00BFA6',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:109,name:'Mountain climbers',muscle:'Core',icon:'🏔️',color:'#00BFA6',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:110,name:'Dead bug',muscle:'Core',icon:'🐛',color:'#00BFA6',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:111,name:'Bird dog',muscle:'Core',icon:'🐕',color:'#00BFA6',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:112,name:'V-ups',muscle:'Core',icon:'V',color:'#00BFA6',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:113,name:'Ab wheel rollout',muscle:'Core',icon:'🎡',color:'#00BFA6',sets:3,reps:10,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:114,name:'Cable crunch',muscle:'Core',icon:'📡',color:'#00BFA6',sets:3,reps:15,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:115,name:'L-sit',muscle:'Core',icon:'L',color:'#00BFA6',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:116,name:'Dragon flag',muscle:'Core',icon:'🐉',color:'#00BFA6',sets:3,reps:8,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:117,name:'Pallof press',muscle:'Core',icon:'📤',color:'#00BFA6',sets:3,reps:12,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:118,name:'Side plank hip dip',muscle:'Core',icon:'📉',color:'#00BFA6',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:119,name:'Hollow body hold',muscle:'Core',icon:'🌙',color:'#00BFA6',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:120,name:'Superman',muscle:'Core',icon:'🦸',color:'#00BFA6',sets:3,reps:15,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// CARDIO / FUNCIONAL</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:121,name:'Burpees',muscle:'Cardio',icon:'💥',color:'#FF8C42',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:122,name:'Jumping jacks',muscle:'Cardio',icon:'🤸',color:'#FF8C42',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:123,name:'High knees',muscle:'Cardio',icon:'🦵',color:'#FF8C42',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:124,name:'Jump rope',muscle:'Cardio',icon:'🪢',color:'#FF8C42',sets:3,reps:60,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:125,name:'Box jumps',muscle:'Cardio',icon:'📦',color:'#FF8C42',sets:3,reps:12,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:126,name:'Kettlebell swing',muscle:'Cardio',icon:'🔔',color:'#FF8C42',sets:3,reps:20,weight:16},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:127,name:'Battle ropes',muscle:'Cardio',icon:'🪢',color:'#FF8C42',sets:3,reps:30,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:128,name:'Sled push',muscle:'Cardio',icon:'🛷',color:'#FF8C42',sets:3,reps:20,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:129,name:'Farmer walk',muscle:'Cardio',icon:'🚶',color:'#FF8C42',sets:3,reps:30,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:130,name:'Bear crawl',muscle:'Cardio',icon:'🐻',color:'#FF8C42',sets:3,reps:20,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// ANTEBRAZOS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:131,name:'Curl de muñeca',muscle:'Antebrazo',icon:'🦾',color:'#A78BFA',sets:3,reps:15,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:132,name:'Curl inverso de muñeca',muscle:'Antebrazo',icon:'🔙',color:'#A78BFA',sets:3,reps:15,weight:12},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:133,name:'Farmer carry',muscle:'Antebrazo',icon:'🧳',color:'#A78BFA',sets:3,reps:30,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:134,name:'Dead hang',muscle:'Antebrazo',icon:'🧗',color:'#A78BFA',sets:3,reps:60,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:135,name:'Grip trainer',muscle:'Antebrazo',icon:'🤏',color:'#A78BFA',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:136,name:'Plate pinch',muscle:'Antebrazo',icon:'🥏',color:'#A78BFA',sets:3,reps:30,weight:10},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:137,name:'Towel pull-ups',muscle:'Antebrazo',icon:'🧗',color:'#A78BFA',sets:3,reps:8,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:138,name:'Rice bucket',muscle:'Antebrazo',icon:'🍚',color:'#A78BFA',sets:3,reps:60,weight:0},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// CUELLO / TRAPECIO</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:139,name:'Encogimientos con barra',muscle:'Trapecio',icon:'📈',color:'#A78BFA',sets:3,reps:15,weight:40},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:140,name:'Encogimientos con mancuernas',muscle:'Trapecio',icon:'💪',color:'#A78BFA',sets:3,reps:15,weight:25},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:141,name:'Neck curl',muscle:'Cuello',icon:'🦒',color:'#A78BFA',sets:3,reps:15,weight:5},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:142,name:'Neck extension',muscle:'Cuello',icon:'🔙',color:'#A78BFA',sets:3,reps:15,weight:5},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:143,name:'Shrugs en máquina',muscle:'Trapecio',icon:'🤖',color:'#A78BFA',sets:3,reps:15,weight:50},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:144,name:'Upright row',muscle:'Trapecio',icon:'⬆️',color:'#A78BFA',sets:3,reps:12,weight:30},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:145,name:'High pull',muscle:'Trapecio',icon:'🎣',color:'#A78BFA',sets:3,reps:12,weight:35},</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// GLÚTEOS ESPECÍFICOS</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:146,name:'Glute bridge',muscle:'Glúteos',icon:'🌉',color:'#E85D75',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:147,name:'Cable kickback',muscle:'Glúteos',icon:'🦵',color:'#E85D75',sets:3,reps:15,weight:15},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:148,name:'Fire hydrant',muscle:'Glúteos',icon:'🚒',color:'#E85D75',sets:3,reps:15,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:149,name:'Clamshells',muscle:'Glúteos',icon:'🐚',color:'#E85D75',sets:3,reps:20,weight:0},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:150,name:'Frog pump',muscle:'Glúteos',icon:'🐸',color:'#E85D75',sets:3,reps:20,weight:0},</p>
-<p class="p1">];</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// GESTIÓN DE DATOS PERSISTENTES</p>
-<p class="p1">// ============================================</p>
-<p class="p1">let routines = [];</p>
-<p class="p1">let completedWorkouts = [];</p>
-<p class="p1">let personalRecords = {};</p>
-<p class="p1">let selectedExs = [];</p>
-<p class="p1">let activeRoutine = null;</p>
-<p class="p1">let workoutState = {};</p>
-<p class="p1">let timerInterval = null;</p>
-<p class="p1">let timerSeconds = 0;</p>
-<p class="p1">let activeFilter = 'Todos';</p>
-<p class="p1">let searchQuery = '';</p>
-<p class="p2"><br></p>
-<p class="p1">// Cargar datos guardados</p>
-<p class="p1">function loadData() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const savedRoutines = localStorage.getItem('gym_routines');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const savedWorkouts = localStorage.getItem('gym_workouts');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const savedPRs = localStorage.getItem('gym_prs');</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (savedRoutines) routines = JSON.parse(savedRoutines);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (savedWorkouts) completedWorkouts = JSON.parse(savedWorkouts);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (savedPRs) personalRecords = JSON.parse(savedPRs);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} catch (e) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>console.error('Error loading data:', e);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>routines = [];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>completedWorkouts = [];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>personalRecords = {};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// Guardar datos</p>
-<p class="p1">function saveData() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem('gym_routines', JSON.stringify(routines));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem('gym_workouts', JSON.stringify(completedWorkouts));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem('gym_prs', JSON.stringify(personalRecords));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} catch (e) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>console.error('Error saving data:', e);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>showToast('⚠️ Error al guardar datos');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// NAVEGACIÓN</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function switchTab(tab, el) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.screen').forEach(s =&gt; s.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.tab').forEach(t =&gt; t.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('screen-'+tab).classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>el.classList.add('active');</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(tab === 'workout') renderWorkoutScreen();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(tab === 'stats') renderStats();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(tab === 'library') renderLibrary();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(tab === 'routines') renderRoutines();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// RUTINAS</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function renderRoutines() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const list = document.getElementById('routines-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const empty = document.getElementById('routines-empty');</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!routines.length) {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>list.innerHTML='';<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>empty.style.display='block';<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>return;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>empty.style.display='none';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const days = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const sorted = [...routines].sort((a,b) =&gt; days.indexOf(a.day)-days.indexOf(b.day));</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>list.innerHTML = sorted.map(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const exs = r.exercises.map(id =&gt; EXERCISES.find(e=&gt;e.id===id)).filter(Boolean);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const icons = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>'Pecho': '🏋️', 'Espalda': '🧗', 'Hombro': '💪',<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">      </span>'Piernas': '🦵', 'Bíceps': '💪', 'Tríceps': '🦾',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>'Core': '🎯', 'Cardio': '🏃', 'Pantorrillas': '🦶',</p>
-<p class="p1"><span class="Apple-converted-space">      </span>'Antebrazo': '🦾', 'Trapecio': '📈', 'Glúteos': '🍑'</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const mainMuscle = exs[0]?.muscle || 'Gym';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const icon = icons[mainMuscle] || '🏋️';</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>return `&lt;div class="routine-card" onclick="startRoutine(${r.id})"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="routine-card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="flex:1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="routine-day"&gt;${r.day}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="routine-name"&gt;${r.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="routine-meta"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;${exs.length} ejercicios&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;·&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;${exs.reduce((a,e)=&gt;a+(e.sets||3),0)} series&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="badge badge-green"&gt;▶ Iniciar&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onclick="event.stopPropagation();deleteRoutine(${r.id})"<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>style="background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px;"&gt;🗑&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="routine-card-body"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${exs.slice(0,4).map(e=&gt;`&lt;span class="exercise-pill"&gt;${e.icon||'💪'} ${e.name}&lt;/span&gt;`).join('')}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${exs.length&gt;4?`&lt;span class="exercise-pill"&gt;+${exs.length-4} más&lt;/span&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}).join('');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function openNewRoutineModal() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>selectedExs = [];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('routine-name-input').value = '';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('modal-ex-search').value = '';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderModalExerciseList();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>updateSelectedExercises();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>openModal('modal-routine');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function renderModalExerciseList() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const search = document.getElementById('modal-ex-search').value.toLowerCase();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const list = document.getElementById('modal-ex-list');</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const filtered = EXERCISES.filter(e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const matchSearch = e.name.toLowerCase().includes(search) || e.muscle.toLowerCase().includes(search);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return matchSearch;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>list.innerHTML = `&lt;div style="background:var(--surface2);border-radius:10px;padding:8px 12px;"&gt;` +</p>
-<p class="p1"><span class="Apple-converted-space">    </span>filtered.map(e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const isSelected = selectedExs.includes(e.id);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return `&lt;div class="ex-item" style="padding:8px 0;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ex-icon" style="background:${e.color}22;width:36px;height:36px;font-size:16px;"&gt;${e.icon||'💪'}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ex-info"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ex-name" style="font-size:13px;"&gt;${e.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ex-muscle"&gt;${e.muscle}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="ex-add-btn" id="sel-${e.id}" onclick="toggleExSelect(${e.id})"<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">          </span>style="background:${isSelected?'var(--accent)':'var(--surface2)'};color:${isSelected?'#0A0A0F':'var(--accent)'}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>${isSelected?'✓':'+'}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}).join('') + `&lt;/div&gt;`;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function filterModalExercises() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderModalExerciseList();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function toggleExSelect(id) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const idx = selectedExs.indexOf(id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(idx&gt;-1) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>selectedExs.splice(idx,1);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>selectedExs.push(id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderModalExerciseList();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>updateSelectedExercises();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function updateSelectedExercises() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const selEl = document.getElementById('selected-exercises');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>selEl.innerHTML = selectedExs.length ?</p>
-<p class="p1"><span class="Apple-converted-space">    </span>`&lt;div style="font-size:12px;color:var(--text2);margin-bottom:6px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>✅ ${selectedExs.length} ejercicio(s) seleccionado(s)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;` : '';</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function saveRoutine() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const name = document.getElementById('routine-name-input').value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!name) { showToast('⚠️ Escribe un nombre'); return; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!selectedExs.length) { showToast('⚠️ Selecciona ejercicios'); return; }</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const colors = ['#C8F135','#4A9EFF','#8B5CF6','#FF8C42','#FF4757','#00BFA6'];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>routines.push({</p>
-<p class="p1"><span class="Apple-converted-space">    </span>id: Date.now(),</p>
-<p class="p1"><span class="Apple-converted-space">    </span>name,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>day: document.getElementById('routine-day-input').value,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>exercises: [...selectedExs],</p>
-<p class="p1"><span class="Apple-converted-space">    </span>color: colors[routines.length % colors.length]</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>saveData();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-routine');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderRoutines();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>showToast('✅ Rutina guardada');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function deleteRoutine(id) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!confirm('¿Eliminar esta rutina?')) return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>routines = routines.filter(r=&gt;r.id!==id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>saveData();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderRoutines();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>showToast('🗑 Rutina eliminada');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// BIBLIOTECA DE EJERCICIOS</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function renderLibrary() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const muscles = ['Todos',...new Set(EXERCISES.map(e=&gt;e.muscle))];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('muscle-filters').innerHTML = muscles.map(m=&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>`&lt;div class="filter-chip ${m===activeFilter?'active':''}" onclick="filterMuscle('${m}')"&gt;${m}&lt;/div&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">  </span>).join('');</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const search = document.getElementById('exercise-search')?.value.toLowerCase() || '';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let filtered = activeFilter==='Todos' ? EXERCISES : EXERCISES.filter(e=&gt;e.muscle===activeFilter);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(search) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>filtered = filtered.filter(e =&gt; e.name.toLowerCase().includes(search));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('exercise-list').innerHTML = `&lt;div class="card" style="padding:8px 16px;"&gt;` +</p>
-<p class="p1"><span class="Apple-converted-space">    </span>filtered.map(e =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ex-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ex-icon" style="background:${e.color}22;"&gt;${e.icon||'💪'}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ex-info"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ex-name"&gt;${e.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ex-muscle"&gt;${e.muscle} · ${(e.sets||3)}×${(e.reps||10)} ${e.weight?'· '+(e.weight)+'kg':''}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="ex-add-btn" onclick="showExerciseDetail(${e.id})"&gt;ⓘ&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`).join('') + `&lt;/div&gt;`;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function filterMuscle(m) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>activeFilter = m;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderLibrary();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function searchExercises() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderLibrary();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function showExerciseDetail(id) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const e = EXERCISES.find(x=&gt;x.id===id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const pr = personalRecords[e.name];</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('exercise-detail-content').innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="text-align:center;padding:10px 0 20px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:52px;margin-bottom:8px;"&gt;${e.icon||'💪'}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:22px;font-weight:700;"&gt;${e.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="badge badge-purple" style="margin-top:6px;"&gt;${e.muscle}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${pr ? `&lt;div class="badge badge-green" style="margin-top:8px;"&gt;🏆 PR: ${pr.weight}kg × ${pr.reps}&lt;/div&gt;` : ''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card" style="text-align:center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Series&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-val" style="font-size:22px;"&gt;${e.sets||3}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card" style="text-align:center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Reps&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-val" style="font-size:22px;"&gt;${e.reps||10}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="stat-card" style="text-align:center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-label"&gt;Peso&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-val" style="font-size:22px;"&gt;${e.weight||'—'}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card" style="background:var(--surface2);"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:13px;color:var(--text2);"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;strong&gt;Consejo:&lt;/strong&gt; Mantén la técnica correcta, controla el peso en la fase excéntrica y respira adecuadamente.</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>openModal('modal-exercise');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// ENTRENAMIENTO</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function startRoutine(id) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>activeRoutine = routines.find(r=&gt;r.id===id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>workoutState = {};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>timerSeconds = 0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(timerInterval) clearInterval(timerInterval);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>timerInterval = setInterval(()=&gt;{ timerSeconds++; updateTimer(); }, 1000);</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>activeRoutine.exercises.forEach(exId =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ex = EXERCISES.find(e=&gt;e.id===exId);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(ex) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>workoutState[exId] = {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>done: false,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>open: false,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>sets: Array.from({length:ex.sets||3},(_,i)=&gt;({</p>
-<p class="p1"><span class="Apple-converted-space">          </span>num:i+1,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>reps:ex.reps||10,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>weight:ex.weight||0,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>done:false</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}))</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>switchTab('workout', document.querySelectorAll('.tab')[2]);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function updateTimer() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el = document.getElementById('wk-timer');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(el) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const s = (timerSeconds%60).toString().padStart(2,'0');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>el.textContent = m+':'+s;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function renderWorkoutScreen() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const container = document.getElementById('workout-content');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!activeRoutine) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>container.innerHTML = `&lt;div class="empty" style="margin-top:60px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-icon"&gt;⚡&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-title"&gt;Sin entreno activo&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-sub"&gt;Ve a Rutinas e inicia una sesión&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const exs = activeRoutine.exercises.map(id =&gt; EXERCISES.find(e=&gt;e.id===id)).filter(Boolean);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const doneCount = Object.values(workoutState).filter(s=&gt;s.done).length;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const pct = exs.length &gt; 0 ? Math.round((doneCount/exs.length)*100) : 0;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>container.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="workout-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;"&gt;${activeRoutine.day}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="wk-title"&gt;${activeRoutine.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="wk-timer" id="wk-timer"&gt;${formatTime(timerSeconds)}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-top:4px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;${doneCount}/${exs.length} ejercicios&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;${pct}% completado&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="wk-progress"&gt;&lt;div class="wk-progress-fill" style="width:${pct}%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>${exs.map(e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const st = workoutState[e.id] || {done:false,open:false,sets:[]};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return `&lt;div class="workout-ex-card ${st.done?'done':''}" id="wkcard-${e.id}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="wk-ex-header" onclick="toggleExercise(${e.id})"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="wk-check" onclick="event.stopPropagation();markExDone(${e.id})"&gt;${st.done?'✓':''}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="flex:1;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="wk-ex-name"&gt;${e.icon||'💪'} ${e.name}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="wk-ex-meta"&gt;${e.sets||3} series · ${(e.reps||10)} reps ${e.weight?'· '+(e.weight)+'kg':''}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="chevron ${st.open?'open':''}"&gt;›&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="wk-sets ${st.open?'open':''}" id="sets-${e.id}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>${st.sets.map((s,i) =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="set-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="set-num"&gt;${s.num}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="set-input-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="set-label"&gt;Reps&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>&lt;input class="set-input" type="number" value="${s.reps}" onchange="updateSet(${e.id},${i},'reps',this.value)" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="set-label"&gt;kg&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>&lt;input class="set-input" type="number" value="${s.weight}" onchange="updateSet(${e.id},${i},'weight',this.value)" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="set-done-btn ${s.done?'checked':''}" onclick="toggleSetDone(${e.id},${i})"&gt;✓&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;`).join('')}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="add-set-btn" onclick="addSet(${e.id})"&gt;+ Añadir serie&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}).join('')}</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="margin-top:16px;display:flex;gap:10px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-danger btn-full" onclick="cancelWorkout()"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary btn-full" onclick="finishWorkout()"&gt;Terminar ✓&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function formatTime(s) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const m = Math.floor(s/60).toString().padStart(2,'0');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return m+':'+(s%60).toString().padStart(2,'0');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function toggleExercise(exId) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>workoutState[exId].open = !workoutState[exId].open;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function markExDone(exId) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>workoutState[exId].done = !workoutState[exId].done;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function toggleSetDone(exId, idx) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const set = workoutState[exId].sets[idx];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>set.done = !set.done;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Actualizar récord personal si es necesario</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(set.done &amp;&amp; set.weight &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ex = EXERCISES.find(e =&gt; e.id === exId);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const currentPR = personalRecords[ex.name];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(!currentPR || (set.weight &gt; currentPR.weight) ||<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">       </span>(set.weight === currentPR.weight &amp;&amp; set.reps &gt; currentPR.reps)) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>personalRecords[ex.name] = { weight: set.weight, reps: set.reps, date: new Date().toISOString() };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveData();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showToast('🏆 ¡Nuevo PR!');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function updateSet(exId, idx, field, val) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>workoutState[exId].sets[idx][field] = Number(val);</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function addSet(exId) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const sets = workoutState[exId].sets;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const last = sets[sets.length-1];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>sets.push({num:sets.length+1, reps:last.reps, weight:last.weight, done:false});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function finishWorkout() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(timerInterval) clearInterval(timerInterval);</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Guardar el entrenamiento</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const workoutData = {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>routine: activeRoutine.name,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>day: activeRoutine.day,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>duration: timerSeconds,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>date: new Date().toISOString(),</p>
-<p class="p1"><span class="Apple-converted-space">    </span>exercises: activeRoutine.exercises.map(exId =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ex = EXERCISES.find(e =&gt; e.id === exId);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const state = workoutState[exId];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>name: ex.name,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>sets: state.sets.filter(s =&gt; s.done).map(s =&gt; ({</p>
-<p class="p1"><span class="Apple-converted-space">          </span>reps: s.reps,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>weight: s.weight</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}))</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>})</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>completedWorkouts.push(workoutData);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>saveData();</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>showToast('🎉 ¡Entreno completado!');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>activeRoutine = null;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>timerSeconds = 0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderWorkoutScreen();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function cancelWorkout() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(timerInterval) clearInterval(timerInterval);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(confirm('¿Cancelar entrenamiento? Se perderá el progreso.')) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>activeRoutine = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>timerSeconds = 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderWorkoutScreen();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// ESTADÍSTICAS</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function renderStats() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('stat-total').textContent = completedWorkouts.length;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Entrenos esta semana</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const weekAgo = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>weekAgo.setDate(weekAgo.getDate() - 7);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const weekWorkouts = completedWorkouts.filter(w =&gt; new Date(w.date) &gt;= weekAgo);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('stat-week').textContent = weekWorkouts.length;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Racha</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let streak = 0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const today = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>today.setHours(0,0,0,0);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let checkDate = new Date(today);</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>while(true) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const dayWorkouts = completedWorkouts.filter(w =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wDate = new Date(w.date);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>wDate.setHours(0,0,0,0);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return wDate.getTime() === checkDate.getTime();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(dayWorkouts.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>streak++;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>checkDate.setDate(checkDate.getDate() - 1);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} else if(streak === 0 &amp;&amp; checkDate.getTime() === today.getTime()) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>checkDate.setDate(checkDate.getDate() - 1);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>break;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('stat-streak').textContent = streak;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('stat-routines').textContent = routines.length;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Récords personales</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const prList = document.getElementById('pr-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const prEntries = Object.entries(personalRecords);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!prEntries.length) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>prList.innerHTML = `&lt;div class="empty" style="padding:20px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-sub"&gt;Completa series con peso para establecer PRs&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>prList.innerHTML = `&lt;div class="card" style="padding:8px 16px;"&gt;` +</p>
-<p class="p1"><span class="Apple-converted-space">      </span>prEntries.slice(0,10).map(([name, pr]) =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ex-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ex-info"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="ex-name"&gt;${name} &lt;span class="pr-badge"&gt;PR&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="ex-muscle"&gt;${pr.weight}kg × ${pr.reps} reps&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;`).join('') + `&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Historial</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const hist = document.getElementById('history-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!completedWorkouts.length) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>hist.innerHTML = `&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;📊&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-title"&gt;Sin historial aún&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="empty-sub"&gt;Completa tu primer entreno&lt;/div&gt;&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>hist.innerHTML = [...completedWorkouts].reverse().slice(0,20).map(w =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card" style="margin-bottom:10px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex;justify-content:space-between;align-items:center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-weight:600;"&gt;${w.routine}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:12px;color:var(--text2);margin-top:2px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${new Date(w.date).toLocaleDateString('es-ES')} · ${w.exercises.length} ejercicios</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="text-align:right;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="badge badge-green"&gt;${formatTime(w.duration)}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`).join('');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// COPIA DE SEGURIDAD</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function exportData() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const data = {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>routines,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>completedWorkouts,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>personalRecords,</p>
-<p class="p1"><span class="Apple-converted-space">    </span>exportDate: new Date().toISOString()</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const url = URL.createObjectURL(blob);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const a = document.createElement('a');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>a.href = url;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>a.download = `gym-backup-${new Date().toISOString().split('T')[0]}.json`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>a.click();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>URL.revokeObjectURL(url);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>showToast('📤 Datos exportados');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function importData(event) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const file = event.target.files[0];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!file) return;</p>
-<p class="p2"><span class="Apple-converted-space">  </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const reader = new FileReader();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>reader.onload = (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const data = JSON.parse(e.target.result);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if(data.routines) routines = data.routines;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if(data.completedWorkouts) completedWorkouts = data.completedWorkouts;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if(data.personalRecords) personalRecords = data.personalRecords;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveData();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showToast('📥 Datos importados');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderRoutines();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderStats();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} catch(err) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showToast('⚠️ Error al importar');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>reader.readAsText(file);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>event.target.value = '';</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function resetAllData() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(confirm('⚠️ ¿Estás SEGURO? Esto borrará TODOS tus datos permanentemente.')) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(confirm('Esta acción no se puede deshacer. ¿Continuar?')) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem('gym_routines');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem('gym_workouts');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem('gym_prs');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>routines = [];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>completedWorkouts = [];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>personalRecords = {};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderRoutines();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderStats();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showToast('🗑 Todos los datos borrados');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// UTILIDADES</p>
-<p class="p1">// ============================================</p>
-<p class="p1">function openModal(id) {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById(id).classList.add('open');<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.body.style.overflow = 'hidden';</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function closeModal(id) {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById(id).classList.remove('open');<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.body.style.overflow = '';</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function showToast(msg) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const t = document.getElementById('toast');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>t.textContent = msg;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>t.classList.add('show');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(()=&gt;t.classList.remove('show'), 2500);</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// ============================================</p>
-<p class="p1">// INICIALIZACIÓN</p>
-<p class="p1">// ============================================</p>
-<p class="p1">document.addEventListener('DOMContentLoaded', () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>loadData();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderRoutines();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderLibrary();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderStats();</p>
-<p class="p1">});</p>
-<p class="p2"><br></p>
-<p class="p1">// Service Worker para PWA (básico)</p>
-<p class="p1">if('serviceWorker' in navigator) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Solo para entornos HTTPS o localhost</p>
-<p class="p1"><span class="Apple-converted-space">  </span>console.log('PWA ready');</p>
-<p class="p1">}</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+    <div class="container">
+        <h1>📅 Mis Hábitos</h1>
+        
+        <div class="input-group">
+            <input type="text" id="habit-input" placeholder="Ej: Leer 10 minutos...">
+            <button id="add-btn">Añadir</button>
+        </div>
+
+        <ul id="habit-list">
+            <!-- Los hábitos se generarán aquí -->
+        </ul>
+        
+        <div id="empty-msg" class="empty-state">No hay hábitos registrados aún.</div>
+
+        <div class="stats" id="stats-display">
+            Progreso: 0/0 completados
+        </div>
+    </div>
+
+    <script>
+        // Referencias al DOM
+        const habitInput = document.getElementById('habit-input');
+        const addBtn = document.getElementById('add-btn');
+        const habitList = document.getElementById('habit-list');
+        const emptyMsg = document.getElementById('empty-msg');
+        const statsDisplay = document.getElementById('stats-display');
+
+        // Estado de la aplicación
+        let habits = [];
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            const storedHabits = localStorage.getItem('myHabits');
+            if (storedHabits) {
+                habits = JSON.parse(storedHabits);
+            }
+            renderHabits();
+        });
+
+        // Función para guardar en LocalStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('myHabits', JSON.stringify(habits));
+        }
+
+        // Función para añadir un hábito
+        function addHabit() {
+            const text = habitInput.value.trim();
+            if (text === '') return;
+
+            const newHabit = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            habits.push(newHabit);
+            habitInput.value = '';
+            saveToLocalStorage();
+            renderHabits();
+        }
+
+        // Función para toggle completado
+        function toggleComplete(id) {
+            habits = habits.map(habit => {
+                if (habit.id === id) {
+                    return { ...habit, completed: !habit.completed };
+                }
+                return habit;
+            });
+            saveToLocalStorage();
+            renderHabits();
+        }
+
+        // Función para eliminar hábito
+        function deleteHabit(id) {
+            habits = habits.filter(habit => habit.id !== id);
+            saveToLocalStorage();
+            renderHabits();
+        }
+
+        // Función principal de renderizado
+        function renderHabits() {
+            habitList.innerHTML = '';
+
+            if (habits.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+            }
+
+            let completedCount = 0;
+
+            habits.forEach(habit => {
+                const li = document.createElement('li');
+                if (habit.completed) {
+                    li.classList.add('completed');
+                    completedCount++;
+                }
+
+                li.innerHTML = `
+                    <div class="habit-info" onclick="toggleComplete(${habit.id})">
+                        <div class="checkbox-custom"></div>
+                        <span>${escapeHtml(habit.text)}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteHabit(${habit.id})">&times;</button>
+                `;
+
+                habitList.appendChild(li);
+            });
+
+            // Actualizar estadísticas
+            statsDisplay.textContent = `Progreso: ${completedCount}/${habits.length} completados hoy`;
+        }
+
+        // Utilidad para evitar inyección HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addHabit);
+        
+        habitInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addHabit();
+            }
+        });
+    </script>
 </body>
 </html>
